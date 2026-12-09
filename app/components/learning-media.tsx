@@ -19,7 +19,7 @@ export function AudioPlayer({url,title}:{url?:string|null;title:string}) {
 export type QuestionMediaField = {key:string;label:string;hint:string;phase:number;source?:string|null;video_url?:string|null;video?:QuestionVideoMedia|null;image_id?:string|null;image_url?:string|null;image_alt?:string|null;media_caption?:string|null};
 
 export function QuestionMediaVisual({field}:{field:QuestionMediaField;topic:number}) {
- const video=field.video_url!==undefined?parseQuestionVideo(field.video_url):field.video;
+ const video=parseQuestionVideo(field.video_url)??field.video;
  return <>{field.image_url?.startsWith("/api/v1/learning-modules/")&&<QuestionPhoto key={field.image_url} field={field}/>}{video?.provider==="youtube"&&video.id&&/^[A-Za-z0-9_-]{11}$/.test(video.id)?<YouTubePlayer key={video.id} videoId={video.id} title={field.label} caption={field.media_caption}/>:video?.url?.startsWith("https://")?<QuestionVideo key={video.url} video={video} title={field.label} caption={field.media_caption}/>:null}</>;
 }
 
