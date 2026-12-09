@@ -27,7 +27,7 @@ export function studyForRole(role: AccountRole): string { return role === "admin
 export function sessionDestination(role: AccountRole | null, pathname: string): string | null {
   if (!role) return ["/login", "/register"].includes(pathname) ? null : "/login";
   if (role === "student") {
-    return ["/siswa", "/siswa/ringkasan", "/siswa/nilai", "/siswa/absen", "/siswa/profil"].includes(pathname) ? null : "/siswa";
+    return ["/siswa", "/siswa/belajar", "/siswa/ringkasan", "/siswa/nilai", "/siswa/absen", "/siswa/profil"].includes(pathname) ? null : "/siswa";
   }
   return workspaceNavigation[role].some(item => item.href === pathname || pathname.startsWith(item.href+"/")) ? null : homeForRole(role);
 }
