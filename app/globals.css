@@ -800,7 +800,22 @@ input:not([type=radio]):not([type=file]), textarea { font-size: 16px; }
 .module-card-footer > small { color: var(--muted); font-size: 12px; line-height: 1.8; }
 .module-card-actions { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
 .module-card-actions > .button { width: 100%; min-height: 52px; padding: 13px 16px; white-space: normal; }
-.module-card-actions > .is-active:disabled { opacity: 1; background: #eaf4ed; border-color: #b7d4c3; color: #286b50; cursor: default; }
+.module-card-actions > .is-active { background: #eaf4ed; border-color: #b7d4c3; color: #286b50; }
+.lkpd-state-badges { display:flex; align-items:center; gap:7px; }
+.lkpd-state-badges .status-badge { margin:0; }
+.lkpd-access-badge { display:inline-block; padding:3px 7px; border-radius:5px; font-size:9px; background:#f2f3ef; color:#778173; }
+.lkpd-access-badge.active { background:#e9f2e3; color:#56805a; }
+.student-lkpd-picker { display:grid; gap:17px; }
+.student-lkpd-picker h2 { margin:0 0 6px; }
+.student-lkpd-picker > div:first-child > p { margin:0; color:var(--muted); font-size:13px; }
+.student-lkpd-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.student-lkpd-card { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; min-width:0; padding:18px; text-align:left; color:var(--foreground); background:#fffefa; border:1px solid var(--border); border-radius:14px; cursor:pointer; transition:border-color .16s,background .16s,box-shadow .16s; }
+.student-lkpd-card:hover,.student-lkpd-card.selected { border-color:#78ae96; background:#f3f8f0; box-shadow:0 3px 12px #315b3c0c; }
+.student-lkpd-card:focus-visible { outline:3px solid #82b89d; outline-offset:2px; }
+.student-lkpd-card .soft-badge { justify-self:start; }
+.student-lkpd-card strong { font:700 16px/1.45 var(--font-jakarta),sans-serif; }
+.student-lkpd-card small { color:var(--muted); font-size:12px; line-height:1.6; }
+.student-lkpd-open { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:9px; border-top:1px solid #e4ece1; color:#397b68; font-size:12px; font-weight:700; }
 .lkpd-library > .section-heading { align-items: center; gap: 16px; }
 .lkpd-library > .section-heading > div { min-width: 0; flex: 1 1 280px; }
 .lkpd-library > .section-heading > .button { min-height: 52px; }
@@ -1125,6 +1140,8 @@ input:not([type=radio]):not([type=file]), textarea { font-size: 16px; }
 @keyframes board-float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
 @media (max-width: 767px) {
   :root { --section-gap: 20px; --feedback-gap: 16px; }
+  .student-lkpd-grid { grid-template-columns: minmax(0,1fr); }
+  .student-lkpd-card { padding: 15px; }
   .school-directory { gap: 16px; }
   .module-question-card { padding: 16px; gap: 16px; }
   .module-question-editor > .section-heading > .button { width: 100%; }

@@ -9,7 +9,7 @@ import { ThemeSelect } from "./theme-select";
 import { QuestionVisual } from "./question-visual";
 import { Field } from "./lms-shared";
 type ModuleField = { key: string; label: string; hint: string; phase: number };
-export type LearningModule = { id:number;classroomId:number|null;pageSize:number;canPublish:boolean;videoId?:string|null;videoCaption?:string|null;videoVersion?:number;topic:number;title:string;description:string;instructions:string;fields:ModuleField[];sourceDocument:string;sourceText?:string;sourceHash:string;status:string;version:number;uploadedBy:{id:number;name:string};updatedBy:{id:number;name:string};createdAt:string;updatedAt:string };
+export type LearningModule = { id:number;classroomId:number|null;activeForClass?:boolean;pageSize:number;canPublish:boolean;videoId?:string|null;videoCaption?:string|null;videoVersion?:number;topic:number;title:string;description:string;instructions:string;fields:ModuleField[];sourceDocument:string;sourceText?:string;sourceHash:string;status:string;version:number;uploadedBy:{id:number;name:string};updatedBy:{id:number;name:string};createdAt:string;updatedAt:string };
 
 export function LkpdLibrary() {
  const {user,activeClass,classrooms,refresh}=useSession();const router=useRouter();
@@ -17,24 +17,24 @@ export function LkpdLibrary() {
  const [loading,setLoading]=useState(true),[error,setError]=useState(""),[revision,setRevision]=useState(0),[creating,setCreating]=useState(false),[busy,setBusy]=useState(false);
  useEffect(()=>{let alive=true;setLoading(true);loadPages<LearningModule>("/learning-modules"+(activeClass?"?classroom_id="+activeClass:"")).then(rows=>{if(alive){setModules(rows);setError("");}}).catch(e=>{if(alive)setError(e.message);}).finally(()=>{if(alive)setLoading(false);});return()=>{alive=false;};},[activeClass,revision]);
  const open=(id:number)=>router.push((user?.role==="admin"?"/admin/konten":"/guru/materi")+"/lkpd/"+id);
- const activate=async(module:LearningModule)=>{if(!activeClass)return;setBusy(true);try{await apiRequest("/learning-modules/"+module.id+"/activate",{method:"PUT",body:JSON.stringify({classroom_id:activeClass})});await refresh();setRevision(v=>v+1);}catch(e){setError(e instanceof Error?e.message:"Belum berhasil.");}finally{setBusy(false);}};
+ const setActive=async(module:LearningModule,active:boolean)=>{if(!activeClass)return;setBusy(true);try{await apiRequest("/learning-modules/"+module.id+"/activate",{method:active?"PUT":"DELETE",body:JSON.stringify({classroom_id:activeClass})});await refresh();setRevision(v=>v+1);}catch(e){setError(e instanceof Error?e.message:"Belum berhasil.");}finally{setBusy(false);}};
  const visible=modules.filter(m=>(status==="all"||m.status===status)&&(m.title+" "+m.description).toLowerCase().includes(search.toLowerCase()));
  const classroom=classrooms.find(c=>c.id===activeClass);
- return <div className="lkpd-library"><div className="section-heading"><div><h2>LKPD pembelajaran</h2><p>Tambah LKPD dan susun pertanyaan, gambar serta video per section.</p></div><button className="button primary" disabled={user?.role==="teacher"&&!activeClass} onClick={()=>setCreating(v=>!v)}><FriendlyIcon name="plus" size={23}/>{creating?"Tutup formulir":"Tambah LKPD"}</button></div>
+ return <div className="lkpd-library"><div className="section-heading"><div><h2>LKPD pembelajaran</h2><p>Susun pertanyaan, gambar, dan video per section. LKPD aktif akan tampil di halaman siswa.</p></div><button className="button primary" disabled={user?.role==="teacher"&&!activeClass} onClick={()=>setCreating(v=>!v)}><FriendlyIcon name="plus" size={23}/>{creating?"Tutup formulir":"Tambah LKPD"}</button></div>
  {creating&&<CreateLkpd onSaved={open} onClose={()=>setCreating(false)}/>}
  <div className="content-filters"><label className="search-field"><FriendlyIcon name="search" size={23}/><input aria-label="Cari LKPD" placeholder="Cari LKPD…" value={search} onChange={e=>setSearch(e.target.value)}/></label><ThemeSelect label="Status LKPD" value={status} onChange={setStatus} options={[{value:"all",label:"Semua status"},{value:"published",label:"Terbit"},{value:"draft",label:"Draf"}]}/></div>
  {loading&&<p role="status">Memuat LKPD…</p>}{error&&<div className="form-error" role="alert">{error}<button className="text-button" onClick={()=>setRevision(v=>v+1)}>Coba lagi</button></div>}
  {!loading&&!visible.length&&<p className="soft-note">Belum ada LKPD yang sesuai. Gunakan Tambah LKPD untuk menyusun kegiatan.</p>}
  <div className="module-grid">{visible.map(m=>{
-   const active=classroom?.activeLkpdId===m.id;
+   const active=Boolean(m.activeForClass);
    return <article className="module-card" key={m.id}>
-     <div className="section-heading"><span className="content-type-badge lkpd">{m.classroomId?"LKPD kelas":"Template LKPD"}</span><span className={"status-badge "+m.status}>{m.status==="published"?"Terbit":"Draf"}</span></div>
+     <div className="section-heading"><span className="content-type-badge lkpd">{m.classroomId?"LKPD kelas":"Template LKPD"}</span><div className="lkpd-state-badges"><span className={"status-badge "+m.status}>{m.status==="published"?"Terbit":"Draf"}</span>{activeClass&&m.status==="published"&&<span className={"lkpd-access-badge "+(active?"active":"inactive")}>{active?"Aktif":"Nonaktif"}</span>}</div></div>
      <QuestionVisual topic={m.topic%4}/><h3>{m.title}</h3><p>{m.description}</p>
      <div className="module-card-footer">
        <small>Versi {m.version} · {m.fields.length} section · {m.updatedBy.name}</small>
        <div className="module-card-actions">
          <button className="button primary" onClick={()=>open(m.id)}><FriendlyIcon name="edit" size={22}/>Buka editor LKPD</button>
-         {activeClass&&<button className={"button secondary"+(active?" is-active":"")} disabled={busy||active||m.status!=="published"||classroom?.archived} onClick={()=>activate(m)}><FriendlyIcon name="check" size={22}/>{active?"LKPD aktif kelas ini":"Jadikan LKPD aktif"}</button>}
+         {activeClass&&<button className={"button secondary"+(active?" is-active":"")} disabled={busy||m.status!=="published"||classroom?.archived} onClick={()=>setActive(m,!active)}><FriendlyIcon name={active?"close":"check"} size={22}/>{active?"Nonaktifkan":"Aktifkan"}</button>}
        </div>
      </div>
    </article>;
