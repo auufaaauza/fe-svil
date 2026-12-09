@@ -47,14 +47,13 @@ type School = { id: number; name: string; code: string };
 export function AdminSetup() {
   const { classrooms, refresh } = useSession();
   const [schools, setSchools] = useState<School[]>([]);
-  const [kind, setKind] = useState("user");
+  const [kind, setKind] = useState("teacher");
   const [schoolId, setSchoolId] = useState("");
   const [classId, setClassId] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("student");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -65,38 +64,24 @@ export function AdminSetup() {
       const notification = {successMessage:"Data berhasil disimpan di server.",notifyError:true};
       if (kind === "school") await apiRequest("/schools", { method: "POST", body: JSON.stringify({ name, code }),...notification });
       else if (kind === "class") await apiRequest("/classrooms", { method: "POST", body: JSON.stringify({ name, school_id: Number(schoolId), academic_year: code }),...notification });
-      else await apiRequest("/users", { method: "POST", body: JSON.stringify({ name, username, email, password, role, school_id: schoolId ? Number(schoolId) : null, classroom_ids: classId ? [Number(classId)] : [] }),...notification });
+      else await apiRequest("/users", { method: "POST", body: JSON.stringify({ name, username, email, password, role: "teacher", school_id: Number(schoolId), classroom_ids: [Number(classId)] }),...notification });
       setPassword(""); setMessage("Data berhasil disimpan di server.");
       try {setSchools(await loadPages<School>("/schools")); await refresh();} catch {setMessage("Data sudah tersimpan. Daftar terbaru belum termuat; coba muat ulang halaman.");}
     } catch (cause) { setMessage(cause instanceof Error ? cause.message : "Belum berhasil menyimpan."); } finally { setBusy(false); }
   };
-  return <div className="workshop-layout"><section className="panel"><h2>Siapkan ruang belajar</h2><p>Mulai dari madrasah, lanjutkan dengan kelas, lalu buat akun siswa dan guru.</p><form className="material-form" onSubmit={submit}><label className="field-label" htmlFor="setup-kind">Yang ingin ditambahkan</label><ThemeSelect id="setup-kind" label="Yang ingin ditambahkan" value={kind} onChange={value => { setKind(value); setName(""); setCode(""); setMessage(""); }} options={[{ value: "user", label: "Akun siswa, guru, atau admin" }, { value: "class", label: "Kelas" }, { value: "school", label: "Madrasah" }]}/><label className="field-label" htmlFor="setup-name">Nama</label><input id="setup-name" value={name} required maxLength={80} onChange={e => setName(e.target.value)}/>{kind === "user" && <><label className="field-label" htmlFor="setup-role">Peran</label><ThemeSelect id="setup-role" label="Peran akun" value={role} onChange={value => { setRole(value); setClassId(""); }} options={[{value: "student", label: "Siswa"}, {value: "teacher", label: "Guru"}, {value: "admin", label: "Admin"}]}/><label className="field-label" htmlFor="setup-username">Username</label><input id="setup-username" autoCapitalize="none" autoComplete="off" required minLength={3} maxLength={40} value={username} onChange={e => setUsername(e.target.value.toLowerCase())}/><label className="field-label" htmlFor="setup-email">Email{role==="student"?" (opsional)":""}</label><input id="setup-email" type="email" value={email} required={role!=="student"} onChange={e => setEmail(e.target.value)}/><label className="field-label" htmlFor="setup-password">Kata sandi awal · 6–12 karakter</label><input id="setup-password" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={password} required onChange={e => setPassword(e.target.value)}/></>}{kind !== "school" && <><label className="field-label" htmlFor="setup-school">Madrasah</label><ThemeSelect id="setup-school" label="Madrasah" value={schoolId} required={kind === "class" || role !== "admin"} onChange={value => { setSchoolId(value); setClassId(""); }} placeholder="Pilih madrasah" options={schools.map(item => ({value: String(item.id), label: item.name}))}/></>}{kind === "user" && role !== "admin" && <><label className="field-label" htmlFor="setup-class">Penugasan / keanggotaan kelas</label><ThemeSelect id="setup-class" label="Penugasan kelas" required={role === "student"} value={classId} onChange={setClassId} placeholder="Pilih kelas" options={[...(role === "student" ? [] : [{value: "", label: "Belum ditetapkan"}]), ...classrooms.filter(c => c.schoolId === Number(schoolId)).map(c => ({value: String(c.id), label: c.name, description: c.academicYear}))]}/></>}{kind !== "user" && <><label className="field-label" htmlFor="setup-code">{kind === "school" ? "Kode madrasah unik" : "Tahun ajaran"}</label><input id="setup-code" value={code} required onChange={e => setCode(e.target.value)}/></>}<div className="form-actions"><button className="button primary" disabled={busy}>{busy ? "Menyimpan…" : "Simpan data"}<FriendlyIcon name="check"/></button></div>{message && <p className="notice" role="status">{message}</p>}</form></section><aside className="panel school-directory" aria-labelledby="registered-schools-heading">
-      <h2 id="registered-schools-heading">Madrasah terdaftar</h2>
-      {!schools.length ? <div className="soft-note">Belum ada madrasah. Tambahkan melalui formulir di samping.</div> : (
+  return <div className="workshop-layout"><section className="panel"><h2>Penyesuaian data sekolah</h2><p>Data awal sudah disiapkan oleh seeder. Form ini hanya untuk menambah sekolah, kelas, atau akun guru.</p><form className="material-form" onSubmit={submit}><label className="field-label" htmlFor="setup-kind">Yang ingin ditambahkan</label><ThemeSelect id="setup-kind" label="Yang ingin ditambahkan" value={kind} onChange={value => { setKind(value); setName(""); setCode(""); setMessage(""); }} options={[{ value: "teacher", label: "Akun guru" }, { value: "class", label: "Kelas" }, { value: "school", label: "Sekolah" }]}/><label className="field-label" htmlFor="setup-name">{kind === "teacher" ? "Nama lengkap guru" : kind === "class" ? "Nama kelas" : "Nama sekolah"}</label><input id="setup-name" value={name} required maxLength={80} onChange={e => setName(e.target.value)}/>{kind === "teacher" && <><label className="field-label" htmlFor="setup-username">Username guru</label><input id="setup-username" autoCapitalize="none" autoComplete="off" required minLength={3} maxLength={40} value={username} onChange={e => setUsername(e.target.value.toLowerCase())}/><label className="field-label" htmlFor="setup-email">Email guru</label><input id="setup-email" type="email" value={email} required onChange={e => setEmail(e.target.value)}/><label className="field-label" htmlFor="setup-password">Kata sandi awal · 6–12 karakter</label><input id="setup-password" type="password" autoComplete="new-password" minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={password} required onChange={e => setPassword(e.target.value)}/></>}{kind !== "school" && <><label className="field-label" htmlFor="setup-school">Sekolah</label><ThemeSelect id="setup-school" label="Sekolah" value={schoolId} required onChange={value => { setSchoolId(value); setClassId(""); }} placeholder="Pilih sekolah" options={schools.map(item => ({value: String(item.id), label: item.name}))}/></>}{kind === "teacher" && <label className="field-label" htmlFor="setup-class">Kelas penugasan</label>}{kind === "teacher" && <ThemeSelect id="setup-class" label="Kelas penugasan" required value={classId} onChange={setClassId} placeholder="Pilih kelas" options={classrooms.filter(item => item.schoolId === Number(schoolId) && !item.archived).map(item => ({value: String(item.id), label: item.name, description: item.academicYear}))}/>}{kind !== "teacher" && <><label className="field-label" htmlFor="setup-code">{kind === "school" ? "Kode sekolah unik" : "Tahun ajaran"}</label><input id="setup-code" value={code} required onChange={e => setCode(e.target.value)}/></>}<div className="form-actions"><button className="button primary" disabled={busy || (kind !== "school" && !schools.length)}>{busy ? "Menyimpan…" : "Simpan data"}<FriendlyIcon name="check"/></button></div>{message && <p className="notice" role="status">{message}</p>}</form></section><aside className="panel school-directory" aria-labelledby="registered-schools-heading">
+      <h2 id="registered-schools-heading">Sekolah terdaftar</h2>
+      {!schools.length ? <div className="soft-note">Belum ada sekolah. Tambahkan melalui formulir di samping.</div> : (
         <ul className="card-stack" aria-label="Daftar madrasah">
           {schools.map(s => (
             <li className="report-tile" key={s.id}>
-              <FriendlyIcon name="school" size={35}/>
+                <FriendlyIcon name="school" size={35}/>
               <h3>{s.name}</h3>
               <small>{s.code}</small>
             </li>
           ))}
         </ul>
       )}
-      {classrooms.length > 0 && (
-        <section className="class-invitations">
-          <h3>Kode pendaftaran kelas</h3>
-          <ul className="card-stack" aria-label="Kode pendaftaran setiap kelas">
-            {classrooms.map(c => (
-              <li className="class-invitation" key={c.id}>
-                <strong>{c.name}</strong>
-                <small>{c.schoolName}</small>
-                <code>{c.joinCode}</code>
-                <p>Bagikan kode ini kepada siswa kelas tersebut.</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {classrooms.length > 0 && <section className="class-invitations"><h3>Kelas tersedia</h3><ul className="card-stack" aria-label="Kelas aktif"><li>{classrooms.filter(item => !item.archived).map(item => <p key={item.id}><strong>{item.name}</strong> · {item.schoolName} · {item.academicYear}</p>)}</li></ul></section>}
     </aside></div>;
 }

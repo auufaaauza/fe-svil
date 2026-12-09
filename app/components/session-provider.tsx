@@ -5,8 +5,8 @@ import { apiRequest, clearReadCache, ApiError, initializeCsrf, loadPages, showTo
 import type { TeacherMaterial } from "../lib/material-store";
 
 export type Account = { id: number; name: string; username: string; email: string | null; role: "student" | "teacher" | "admin"; schoolId: number | null; schoolName: string | null; canUseSvil?: boolean; version?:number; mustChangePassword?:boolean };
-export type Classroom = { id: number; name: string; schoolId: number; schoolName: string; academicYear: string; activeLkpdId?: number | null; joinCode?: string; version?:number; archived?:boolean };
-export type RegistrationFields = { name: string; username: string; email: string; password: string; password_confirmation: string; class_code: string };
+export type Classroom = { id: number; name: string; schoolId: number; schoolName: string; academicYear: string; activeLkpdId?: number | null; version?:number; archived?:boolean };
+export type RegistrationFields = { name: string; username: string; password: string; password_confirmation: string; school_id: string; classroom_id: string };
 export type LearningNote = { id: number; classroom_id: number; student_id: number; topic: number; phase: number; content: string; feedback: string | null; reviewed_at: string | null };
 type Session = {
   user: Account | null; loading: boolean; error: string; materials: TeacherMaterial[]; classrooms: Classroom[]; notes: LearningNote[]; updateNote: (note: LearningNote) => void;
@@ -32,10 +32,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const updateNote=useCallback((note:LearningNote)=>setNotes(previous=>[note,...previous.filter(row=>row.id!==note.id)]),[]);
   const refresh = useCallback(async () => {
     const current = ++generation.current;
-    const bundle=await apiRequest<{data:{profile:Account;materials:import("../lib/api").PageResponse<TeacherMaterial>;classrooms:import("../lib/api").PageResponse<Classroom>;notes:import("../lib/api").PageResponse<LearningNote>}}>("/session-bootstrap",{maxAgeMs:1000});
-    const [materialData,classData,noteData]=await Promise.all([loadPages<TeacherMaterial>("/materials",undefined,{initialPage:bundle.data.materials}),loadPages<Classroom>("/classrooms",undefined,{initialPage:bundle.data.classrooms}),loadPages<LearningNote>("/notes",undefined,{initialPage:bundle.data.notes})]);
+    const bundle=await apiRequest<{data:{profile:Account;classrooms:import("../lib/api").PageResponse<Classroom>;notes:import("../lib/api").PageResponse<LearningNote>}}>("/session-bootstrap",{maxAgeMs:1000});
+    const [classData,noteData]=await Promise.all([loadPages<Classroom>("/classrooms",undefined,{initialPage:bundle.data.classrooms}),loadPages<LearningNote>("/notes",undefined,{initialPage:bundle.data.notes})]);
     if (current !== generation.current) return;
-    setUser(bundle.data.profile); setMaterials(materialData); setClassrooms(classData); setNotes(noteData);
+    setUser(bundle.data.profile); setClassrooms(classData); setNotes(noteData);
     setActiveClass(previous => classData.some(c => c.id === previous) ? previous : classData[0]?.id ?? null);
     setError("");
   }, []);

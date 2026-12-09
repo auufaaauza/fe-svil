@@ -9,7 +9,6 @@ import { ThemeSelect } from "./theme-select";
 import { useApiRows, AsyncState, errorMessage, statusLabel, Field } from "./lms-shared";
 import { phaseNames } from "../lib/learning";
 import { WorkForm } from "./group-workspace";
-import { TeacherAssessment } from "./teacher-assessment";
 
 type StudentSummary={id:number;name:string;username:string;group:{id:number;name:string}|null;lkpd:{title?:string;topic:number;notes_filled:number;notes_reviewed:number;group_status:string;reflection_filled:boolean;reflection_reviewed:boolean}[]};
 type Note={id:number;topic:number;phase:number;content:string;content_hash:string;feedback:string|null;reviewed_at:string|null};
@@ -20,10 +19,9 @@ type SavedReflectionReview = Pick<Detail["reflections"][number], "id" | "feedbac
 export function StudentReviewInbox() {
  const {activeClass,user}=useSession();
  const list=useApiRows<StudentSummary>(activeClass?"/student-reviews?classroom_id="+activeClass:null);
- const [search,setSearch]=useState(""),[filter,setFilter]=useState("all"),[advanced,setAdvanced]=useState(false);
+ const [search,setSearch]=useState(""),[filter,setFilter]=useState("all");
  const visible=list.rows.filter(s=>(s.name+" "+s.username).toLowerCase().includes(search.toLowerCase())&&(filter==="all"||filter==="filled"&&s.lkpd.some(l=>l.notes_filled>0||l.group_status!=="not_started"||l.reflection_filled)||filter==="pending"&&s.lkpd.some(l=>l.notes_filled>l.notes_reviewed||["submitted","partially_submitted"].includes(l.group_status)||l.reflection_filled&&!l.reflection_reviewed)));
- return <div className="lms-workspace"><div className="section-heading"><div><h2>Tinjauan belajar per murid</h2><p>Pilih nama murid untuk membaca catatan pribadi, melihat LKPD kelompoknya, dan memberi umpan balik.</p></div><button className="button secondary" onClick={()=>setAdvanced(v=>!v)}>{advanced?"Kembali ke daftar murid":"Tinjauan tugas / kuis lainnya"}</button></div>
- {advanced?<TeacherAssessment/>:<>
+ return <div className="lms-workspace"><div className="section-heading"><div><h2>Tinjauan LKPD</h2><p>Pilih siswa untuk memeriksa jawaban, catatan pribadi, dan umpan balik.</p></div></div>
  {!activeClass&&<div className="soft-note">Akun guru belum ditugaskan ke kelas. Admin dapat menetapkannya melalui pengelolaan kelas.</div>}
  <AsyncState loading={list.loading} error={list.error} retry={()=>list.reload()}/>
  <div className="content-filters"><label className="search-field"><FriendlyIcon name="search" size={24}/><input aria-label="Cari nama murid" placeholder="Cari nama murid…" value={search} onChange={e=>setSearch(e.target.value)}/></label><ThemeSelect label="Filter pengisian murid" value={filter} onChange={setFilter} options={[{value:"all",label:"Semua murid"},{value:"filled",label:"Sudah mengisi kegiatan"},{value:"pending",label:"Perlu ditinjau"}]}/></div>
@@ -31,7 +29,6 @@ export function StudentReviewInbox() {
  <div className="student-review-grid">{visible.map(s=><article className="panel student-review-card" key={s.id}><div className="section-heading"><div className="student-review-name"><span className="student-initial">{s.name.slice(0,1).toUpperCase()}</span><div><h3>{s.name}</h3><small>{s.group?.name??"Belum memiliki kelompok"}</small></div></div><FriendlyIcon name="student" size={34}/></div>
  <div className="student-lkpd-summary">{s.lkpd.map(l=><div key={l.topic}><strong>{l.title??("LKPD "+(l.topic+1))}</strong><span>Catatan pribadi: {l.notes_filled}/5 langkah · ditinjau {l.notes_reviewed}</span><span>Jawaban kelompok: {groupLabel(l.group_status)}</span><span>Refleksi pribadi: {l.reflection_filled?(l.reflection_reviewed?"Sudah ditinjau":"Sudah diisi"):"Belum diisi"}</span></div>)}</div>
  <Link className="button primary full-width" href={(user?.role==="admin"?"/admin/laporan/siswa/":"/guru/tinjauan/")+s.id+"?kelas="+activeClass}>Lihat detail murid <FriendlyIcon name="arrow" size={22}/></Link></article>)}</div>
- </>}
  </div>;
 }
 export function StudentReviewDetail({studentId,classroomId}:{studentId:number;classroomId:number|null}) {
@@ -53,7 +50,7 @@ export function StudentReviewDetail({studentId,classroomId}:{studentId:number;cl
  </section>
  <section className="panel"><p className="eyebrow">RUANG REFLEKSI PRIBADI</p><h2>Cerita {data.student.name}</h2>{!data.reflections.some(r=>r.topic===Number(topic))&&<p className="soft-note">Belum ada refleksi terstruktur pada pertemuan ini.</p>}{data.reflections.filter(r=>r.topic===Number(topic)).map(r=><ReflectionReview key={r.id+"-"+r.version} reflection={r} onSaved={saveReflection} onReload={reload}/>)}</section>
  <section className="panel"><h2>Riwayat LKPD kelompok sebelumnya</h2>{data.works.filter(w=>w.learning_group_id!==data.group?.id&&w.topic===Number(topic)).map(w=><details className="source-document" key={w.id}><summary>{w.groupName??"Kelompok sebelumnya"} · LKPD {w.topic+1} · {statusLabel(w.status)}</summary>{w.schema_snapshot?.map(f=><article key={f.key} className="feedback-card"><strong>{f.label}</strong><p>{w.answers?.[f.key]??"Belum diisi"}</p></article>)}{w.feedback&&<p className="teacher-feedback">{w.feedback}</p>}<p>Nilai produk kelompok: {w.product_value??"Belum dinilai"} · Presentasi: {w.presentation_value??"Belum dinilai"}</p></details>)}</section>
- {data.group?<WorkForm key={data.group.id+"-"+topic} group={data.group} topic={Number(topic)} staff/>:<section className="panel"><h3>LKPD kelompok belum tersedia</h3><p>Tempatkan murid ke kelompok melalui Kelasku agar jawaban bersama dapat dicatat.</p></section>}
+ {data.group?<WorkForm key={data.group.id+"-"+topic} group={data.group} topic={Number(topic)} staff/>:<section className="panel"><h3>LKPD kelompok belum tersedia</h3><p>Tempatkan murid ke kelompok melalui menu Kelas agar jawaban bersama dapat dicatat.</p></section>}
  </>}
  </div>;
 }

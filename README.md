@@ -10,7 +10,7 @@ Buka http://127.0.0.1:3000. Laravel harus berjalan pada http://127.0.0.1:8000. A
     npm test
     npm run build
 
-Halaman /login dan /register publik. Registrasi hanya siswa dengan kode kelas. Workspace terpisah di /siswa, /guru, /admin beserta subhalamannya. Role dan izin data ditetapkan Laravel.
+Halaman /login dan /register publik. Pendaftaran siswa memilih sekolah dan kelas yang masih aktif dari database; akun baru otomatis masuk ke kelas serta kelompok yang sesuai. Siswa tiba langsung di LKPD. Role dan izin data tetap ditetapkan Laravel.
 
 UI menggunakan Plus Jakarta Sans dan Poppins lokal, ikon/ilustrasi SVG bergerak, popup pilihan bertema dan loading sesi/route. Preferensi reduced motion perangkat dihormati.
 
@@ -20,7 +20,7 @@ Build dan tes tidak menggantikan pemeriksaan visual/interaksi pada perangkat. Pe
 
 Pembaca materi mendukung PDF inline dan slide PPTX privat melalui proxy API yang sama. PPTX mendukung teks, raster, bentuk dasar dan tabel sederhana; gunakan PDF untuk layout kompleks. Layar penuh, navigasi slide, transkrip teks dan unduh tersedia. Halaman detail konten berada di /guru/materi/{jenis}/{id} dan /admin/konten/{jenis}/{id}; detail murid di /guru/tinjauan/{id}.
 
-Tab kelas/mapel, tugas/proyek, kuis banyak soal, buku nilai, roster/pengumuman, tindak lanjut dan pengumpulan penelitian sudah terhubung ke backend. Butir instrumen aktual dimasukkan admin dari peneliti, bukan data contoh.
+Navigasi pembelajaran difokuskan pada LKPD, kuis interaktif, penilaian LKPD, kehadiran, dan laporan penelitian. Pertanyaan, gambar, video, serta game terhubung langsung dengan LKPD.
 
 Pengaturan akun dan Kabar berada di header. Tab Kalender/Progres di ruang belajar/laporan terhubung ke API; siswa juga dapat membuka riwayat kelas lama. Guru/admin mengatur video LKPD di detail konten dan media materi pada formulir materi. Video YouTube memakai pemutar tertanam setelah tombol putar ditekan; audio memakai tautan HTTPS dan kontrol bawaan browser.
 
