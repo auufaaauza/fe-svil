@@ -44,6 +44,6 @@ export function RegisterScreen() {
     {!loadingOptions&&!schools.length&&<p className="soft-note">Pendaftaran belum tersedia. Hubungi admin untuk menyiapkan sekolah dan kelas.</p>}
     <PasswordField id="register-password" label="Kata sandi · 6–12 karakter" labelClassName="field-label" fieldClassName="register-password-field" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={fields.password} onChange={e => update("password",e.target.value)}/>
     <PasswordField id="register-confirm" label="Ulangi kata sandi" labelClassName="field-label" fieldClassName="register-password-field" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={fields.password_confirmation} onChange={e => update("password_confirmation",e.target.value)}/>
-    <p className="helper">Tekan Lihat untuk memeriksa kata sandi yang kamu ketik. Kata sandi yang sudah tersimpan tidak bisa ditampilkan.</p>
+    <p className="helper">Gunakan tombol Lihat sandi untuk memeriksa kata sandi yang kamu ketik. Kata sandi yang sudah tersimpan tidak bisa ditampilkan.</p>
     <button className="button primary full-width" disabled={busy||loadingOptions||!schools.length}>{busy ? "Menyiapkan akun…" : "Daftar dan mulai belajar"}{busy ? <span className="button-spinner" aria-hidden="true"/> : <FriendlyIcon name="arrow" size={23}/>}</button></fieldset></form><p className="auth-alternative">Sudah punya akun? <Link href="/login">Masuk di sini</Link></p></section></main>;
 }
