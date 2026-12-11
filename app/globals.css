@@ -1238,10 +1238,11 @@ input:not([type=radio]):not([type=file]), textarea { font-size: 16px; }
 
 .password-field { min-width:0; }
 .password-field-control { position:relative; display:flex; align-items:center; min-width:0; }
-.password-field-control > input { width:100%; min-width:0; padding-right:92px!important; }
-.password-visibility { position:absolute; right:8px; display:inline-flex; align-items:center; justify-content:center; min-width:76px; min-height:38px; padding:6px 9px; border:1px solid #d6e5db; border-radius:9px; background:#edf5ee; color:#28614d; font:600 12px/1.2 var(--font-jakarta),sans-serif; cursor:pointer; }
+.password-field-control > input { width:100%; min-width:0; padding-right:116px!important; }
+.password-field-control > input::-ms-reveal, .password-field-control > input::-ms-clear { display:none; }
+.password-visibility { position:absolute; right:8px; display:inline-flex; align-items:center; justify-content:center; min-width:100px; min-height:42px; padding:7px 10px; border:1px solid #b8d3c2; border-radius:9px; background:#e5f2e9; color:#205c46; font:700 13px/1.2 var(--font-jakarta),sans-serif; cursor:pointer; white-space:nowrap; }
 .password-visibility:hover:not(:disabled) { background:#e1efe4; border-color:#a7cbb4; }
 .password-visibility:focus-visible { outline:3px solid #9dd5bc; outline-offset:2px; }
 .password-visibility:disabled { cursor:not-allowed; opacity:.6; }
 .password-field > small { display:block; margin-top:6px; color:var(--muted); font-size:11px; font-weight:400; line-height:1.6; }
-@media(max-width:767px) { .password-visibility { min-height:40px; } }
+@media(max-width:767px) { .password-visibility { min-height:42px; } }

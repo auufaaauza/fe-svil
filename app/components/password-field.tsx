@@ -16,7 +16,7 @@ export function PasswordField({ id, label, fieldClassName = "", labelClassName =
     <label htmlFor={id} className={labelClassName || undefined}>{label}</label>
     <div className="password-field-control">
       <input {...inputProps} id={id} type={visible ? "text" : "password"}/>
-      <button type="button" className="password-visibility" aria-pressed={visible} aria-label={visible ? "Sembunyikan kata sandi" : "Lihat kata sandi"} disabled={inputProps.disabled} onClick={() => setVisible(value => !value)}>{visible ? "Sembunyikan" : "Lihat"}</button>
+      <button type="button" className="password-visibility" aria-pressed={visible} aria-label={visible ? "Sembunyikan kata sandi" : "Lihat kata sandi"} disabled={inputProps.disabled} onClick={() => setVisible(value => !value)}>{visible ? "Sembunyikan sandi" : "Lihat sandi"}</button>
     </div>
     {hint && <small>{hint}</small>}
   </div>;
