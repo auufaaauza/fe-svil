@@ -8,6 +8,7 @@ import { FriendlyIcon } from "./friendly-icon";
 import { useSession, type RegistrationFields } from "./session-provider";
 import { apiRequest } from "../lib/api";
 import { ThemeSelect } from "./theme-select";
+import { PasswordField } from "./password-field";
 
 type RegistrationSchool = { id: number; name: string; classrooms: { id: number; name: string; academicYear: string }[] };
 type RegistrationOptions = { data: { schools: RegistrationSchool[] } };
@@ -41,7 +42,8 @@ export function RegisterScreen() {
     <label className="field-label" htmlFor="register-school">Sekolah</label><ThemeSelect id="register-school" label="Sekolah" value={fields.school_id} required disabled={loadingOptions||!schools.length} onChange={value => { update("school_id", value); update("classroom_id", ""); }} placeholder={loadingOptions?"Memuat sekolah…":"Pilih sekolah"} options={schools.map(school => ({value:String(school.id),label:school.name}))}/>
     <label className="field-label" htmlFor="register-class">Kelas</label><ThemeSelect id="register-class" label="Kelas" value={fields.classroom_id} required disabled={!selectedSchool?.classrooms.length} onChange={value => update("classroom_id", value)} placeholder={!fields.school_id?"Pilih sekolah dulu":"Pilih kelas"} options={(selectedSchool?.classrooms??[]).map(classroom => ({value:String(classroom.id),label:classroom.name,description:classroom.academicYear}))}/>
     {!loadingOptions&&!schools.length&&<p className="soft-note">Pendaftaran belum tersedia. Hubungi admin untuk menyiapkan sekolah dan kelas.</p>}
-    <label className="field-label" htmlFor="register-password">Kata sandi · 6–12 karakter</label><input id="register-password" type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={fields.password} onChange={e => update("password",e.target.value)}/>
-    <label className="field-label" htmlFor="register-confirm">Ulangi kata sandi</label><input id="register-confirm" type="password" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={fields.password_confirmation} onChange={e => update("password_confirmation",e.target.value)}/>
+    <PasswordField id="register-password" label="Kata sandi · 6–12 karakter" labelClassName="field-label" fieldClassName="register-password-field" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={fields.password} onChange={e => update("password",e.target.value)}/>
+    <PasswordField id="register-confirm" label="Ulangi kata sandi" labelClassName="field-label" fieldClassName="register-password-field" autoComplete="new-password" required minLength={PASSWORD_MIN_LENGTH} maxLength={PASSWORD_MAX_LENGTH} value={fields.password_confirmation} onChange={e => update("password_confirmation",e.target.value)}/>
+    <p className="helper">Tekan Lihat untuk memeriksa kata sandi yang kamu ketik. Kata sandi yang sudah tersimpan tidak bisa ditampilkan.</p>
     <button className="button primary full-width" disabled={busy||loadingOptions||!schools.length}>{busy ? "Menyiapkan akun…" : "Daftar dan mulai belajar"}{busy ? <span className="button-spinner" aria-hidden="true"/> : <FriendlyIcon name="arrow" size={23}/>}</button></fieldset></form><p className="auth-alternative">Sudah punya akun? <Link href="/login">Masuk di sini</Link></p></section></main>;
 }
